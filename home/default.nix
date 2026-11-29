@@ -340,6 +340,7 @@ in {
     pkgs.replaceVars ./dotfiles/x-open-url/config.json {
       zen_browser = lib.getExe zenBrowser;
       google_chrome = lib.getExe pkgs.google-chrome;
+      rofi = lib.getExe pkgs.rofi;
     };
 
   # herdr plugins are execute-only for herdr, so a read-only store symlink

@@ -15,15 +15,45 @@ const main = () => {
 
 function open(config, url) {
   let cmd = config.browser;
-  if (!config.match_all.test(url.toString())) {
+  const rule = config.rules.find(r => r.pattern.test(url));
+  if (!rule) {
     spawnDetached(cmd, [url]);
     return
   };
 
-  const rule = config.rules.find(r => r.pattern.test(url));
   url = rule.modify(url);
+  if (rule.select_container) {
+    url = selectContainer(config, url);
+    if (url === null) return;
+  }
   cmd = rule.cmd ?? config.browser
   spawnDetached(cmd, [url]);
+}
+
+function selectContainer(config, url) {
+  const profile = path.join(os.homedir(), '.zen', 'default');
+  const { identities } = JSON.parse(fs.readFileSync(path.join(profile, 'containers.json'), 'utf8'));
+  const builtins = { 1: 'Personal', 2: 'Work', 3: 'Banking', 4: 'Shopping' };
+  const containers = identities.filter(c => c.public);
+  const labels = containers.map(c =>
+    `${(c.name || builtins[c.userContextId] || 'Container').replace(/[\r\n\t]/g, ' ')} [${c.userContextId}]`
+  );
+  const result = cp.spawnSync(config.container_menu, [
+    '-dmenu', '-i', '-no-custom', '-format', 'i', '-p', 'Open in container',
+  ], { input: ['通常どおり開く', ...labels].join('\n') + '\n', encoding: 'utf8' });
+  if (result.error) throw result.error;
+  if (result.status === 1) return null;
+  if (result.status !== 0) throw new Error('Container selection failed');
+  const selected = result.stdout.trim();
+  if (!/^\d+$/.test(selected)) return null;
+  if (Number(selected) === 0) return url;
+  const container = containers[Number(selected) - 1];
+  if (!container) return null;
+  const params = new URLSearchParams({
+    id: `firefox-container-${container.userContextId}`,
+    url,
+  });
+  return `ext+container:${params.toString()}`;
 }
 
 function spawnDetached(cmd, args) {
@@ -49,6 +79,7 @@ function loadConfig() {
   // マージ（private が優先）
   const merged = {
     browser: privateConfig.browser ?? generalConfig.browser,
+    container_menu: privateConfig.container_menu ?? generalConfig.container_menu,
     rules: [
       ...(generalConfig.rules || []),
       ...(privateConfig.rules || [])
@@ -64,9 +95,9 @@ function loadConfig() {
   });
 
   return {
-    match_all: new RegExp(rules.map(r => r.pattern.source).join("|")),
     rules,
     browser: merged.browser,
+    container_menu: merged.container_menu,
   };
 }
 

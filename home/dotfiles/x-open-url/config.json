@@ -1,6 +1,11 @@
 {
   "browser": "@zen_browser@",
+  "container_menu": "@rofi@",
   "rules": [
+    {
+      "pattern": "^https://dash\\.cloudflare\\.com/oauth2/auth(?:[/?#]|$)",
+      "select_container": true
+    },
     {
       "pattern": "^https://zoom.us/j/",
       "mods": [
