@@ -2,11 +2,13 @@
 
 stdenvNoCC.mkDerivation rec {
   pname = "rustxng";
-  version = "0.26.0";
+  version = "0.32.0";
+
+  asset = "rustxng-v${version}-x86_64-unknown-linux-musl";
 
   src = fetchurl {
-    url = "https://github.com/sahenjp/RustXNG/releases/download/v${version}/rustxng-v${version}-x86_64-unknown-linux-musl";
-    hash = "sha256-JQx18rtiPJkGUIewbUBVDNgCtIx62iZeLXRIu/HX+Dk=";
+    url = "https://gitlab.com/sahenjp/rustxng-mirror/-/releases/v${version}/downloads/${asset}";
+    hash = "sha256-zwXVrMGCy3AsxEeteOZeEEAUwF+9wRoAxh2XXU+2MO8=";
   };
 
   dontUnpack = true;
@@ -20,7 +22,7 @@ stdenvNoCC.mkDerivation rec {
 
   meta = with lib; {
     description = "Self-hosted metasearch and grounding engine for AI agents";
-    homepage = "https://github.com/sahenjp/RustXNG";
+    homepage = "https://gitlab.com/sahenjp/rustxng-mirror";
     license = licenses.agpl3Plus;
     platforms = [ "x86_64-linux" ];
     mainProgram = "rustxng";
