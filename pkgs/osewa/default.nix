@@ -5,15 +5,15 @@
 }:
 
 let
-  version = "0.1.2";
+  version = "0.1.8";
   sources = {
     x86_64-linux = {
       asset = "osewa-linux-amd64.gz";
-      hash = "sha256-kNoTOkcAW7nri/ikGyb3xXMi9rkp3oGbldGks5kluac=";
+      hash = "sha256-ItwUIDrTOrifU9w3waqsQwa2pbQLh7uEkZhxCiR4KrA=";
     };
     aarch64-linux = {
       asset = "osewa-linux-arm64.gz";
-      hash = "sha256-Hi5QO1n4O8ARFlTZG4KR3RRtS96pBPqBAYQmht81YLw=";
+      hash = "sha256-rvn91h/joGdn9dH0L7QNhXE46361eFZt6ASJt52XVxk=";
     };
   };
   source =
