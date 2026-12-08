@@ -43,16 +43,46 @@
     "vm.dirty_bytes" = 268435456; # 256 MiB
   };
 
-  # 4. Automatic user-space process QoS via ananicy-cpp
+  # 4. Dynamic latency-criticality scheduler via sched_ext (scx_lavd).
+  # Automatically prioritizes latency-sensitive threads (input, GUI, Slack, WebRTC)
+  # onto P-cores ahead of background builds regardless of process name.
+  services.scx = {
+    enable = true;
+    scheduler = "scx_lavd";
+  };
+
+  # 5. Automatic user-space process QoS via ananicy-cpp
   # Deprioritize compilers/compressors/indexers while keeping compositors,
   # audio, and browsers responsive.
   services.ananicy = {
     enable = true;
     package = pkgs.ananicy-cpp;
     rulesProvider = pkgs.ananicy-rules-cachyos;
-    # Supplement rules missing from ananicy-rules-cachyos (input pipeline & NixOS wrappers).
+    # Override cachyos shell rules (bash/fish/zsh default to Doc-View = nice -4,
+    # which leaks -4 into child builds and NixOS wrapper scripts like mdatp) and
+    # supplement rules missing from ananicy-rules-cachyos (input pipeline & wrappers).
     # river / rivertile (-12) and foot / footclient (-4) are already covered by cachyos rules.
     extraRules = [
+      {
+        name = "bash";
+        type = "IN_DIFF";
+      }
+      {
+        name = "fish";
+        type = "IN_DIFF";
+      }
+      {
+        name = "sh";
+        type = "IN_DIFF";
+      }
+      {
+        name = "zsh";
+        type = "IN_DIFF";
+      }
+      {
+        name = ".wdavdaemon-wra";
+        type = "Service";
+      }
       {
         name = "xremap";
         type = "LowLatency_RT";
