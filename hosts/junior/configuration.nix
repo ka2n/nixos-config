@@ -15,6 +15,22 @@
 
   networking.hostName = "junior";
 
+  # Prefer Wi-Fi over Ethernet so wired LAN (via Media Bridge) stays connected as a fallback.
+  # NetworkManager defaults are Ethernet=100, Wi-Fi=600; inverting them routes traffic
+  # through Wi-Fi whenever it is up without hardcoding any SSID in this public repo.
+  networking.networkmanager.settings = {
+    "connection-wifi-preferred" = {
+      "match-device" = "type:wifi";
+      "ipv4.route-metric" = 100;
+      "ipv6.route-metric" = 100;
+    };
+    "connection-ethernet-fallback" = {
+      "match-device" = "type:ethernet";
+      "ipv4.route-metric" = 600;
+      "ipv6.route-metric" = 600;
+    };
+  };
+
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = true;
