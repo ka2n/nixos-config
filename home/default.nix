@@ -449,6 +449,10 @@ in {
   # place.
   xdg.configFile."environment.d/20-nh.conf".text =
     "NH_FLAKE=${osConfig.programs.nh.flake}\n";
+  xdg.configFile."environment.d/20-wayland-ozone.conf".text = ''
+    NIXOS_OZONE_WL=1
+    ELECTRON_OZONE_PLATFORM_HINT=wayland
+  '';
 
   # Docker credential helpers configuration
   xdg.configFile."docker/config.json".text = builtins.toJSON {

@@ -308,7 +308,24 @@ in {
     firefox
 
     # Communication
-    slack
+    # Force native Wayland with fractional scaling on River; upstream's
+    # --ozone-platform-hint=auto still falls back to XWayland (blurry at 1.5x).
+    (pkgs.symlinkJoin {
+      name = "slack-${pkgs.slack.version}";
+      paths = [ pkgs.slack ];
+      postBuild = ''
+        rm $out/bin/slack $out/share/applications/slack.desktop
+        cp ${pkgs.slack}/bin/slack $out/bin/slack
+        chmod +w $out/bin/slack
+        substituteInPlace $out/bin/slack \
+          --replace-fail "--ozone-platform-hint=auto --enable-features=WaylandWindowDecorations,WebRTCPipeWireCapturer" \
+                         "--ozone-platform=wayland --enable-features=WaylandFractionalScaleV1,WaylandWindowDecorations,WebRTCPipeWireCapturer"
+        cp ${pkgs.slack}/share/applications/slack.desktop $out/share/applications/slack.desktop
+        chmod +w $out/share/applications/slack.desktop
+        substituteInPlace $out/share/applications/slack.desktop \
+          --replace-fail "${pkgs.slack}/bin/slack" "$out/bin/slack"
+      '';
+    })
 
     # Note-taking
     # GUI wrapper is renamed to obsidian-gui so the bundled official CLI can
@@ -398,6 +415,9 @@ in {
 
   # GTK Emacs keybindings (Ctrl-W for word delete, etc.)
   environment.sessionVariables.GTK_KEY_THEME = "Emacs";
+  # Enable native Wayland for Electron/Chromium apps (Slack, Obsidian, Chrome, 1Password, Claude Desktop)
+  environment.sessionVariables.NIXOS_OZONE_WL = "1";
+  environment.sessionVariables.ELECTRON_OZONE_PLATFORM_HINT = "wayland";
 
   documentation.man.cache.enable = false;
   documentation.info.enable = false;
