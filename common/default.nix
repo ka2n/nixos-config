@@ -32,6 +32,7 @@ let
 in {
   imports = [
     ../modules/network-tuning.nix
+    ../modules/desktop-responsiveness.nix
     ../modules/zen-browser
     ../modules/mise
     ../modules/wayland-scripts

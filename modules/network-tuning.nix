@@ -36,8 +36,7 @@
     # --- (2) tuned が実際に設定している値 ---
     # network-latency 由来。既定の 1 はクライアント側のみ、3 で送受信とも有効。
     "net.ipv4.tcp_fastopen" = 3;
-    # throughput-performance 由来。既定 60 は実メモリの潤沢なワークステーションには高い。
-    "vm.swappiness" = 10;
+    # vm.swappiness and vm.dirty_* are managed alongside zramSwap in modules/desktop-responsiveness.nix.
 
     # --- (3) 低リスクなレイテンシ改善 ---
     # PMTU ブラックホール対策。経路上に MTU を詰める区間があっても停止しない。
@@ -79,7 +78,7 @@
   # net.core.busy_read / busy_poll=50 (tuned network-latency)
   #   受信レイテンシは下がるがビジーポーリングで CPU を焼く。上記 (1) の原因が
   #   そもそも CPU 競合なので逆効果になる。
-  # vm.dirty_ratio / dirty_background_ratio … 記事も「RAM 量を考慮せよ」とするのみで
-  #   推奨値を示していない。tuned の throughput-performance は既定より緩める方向で
-  #   サーバ向け。デスクトップは既定のままとする。
+  # vm.dirty_ratio / dirty_background_ratio: percentage-based limits allow up to
+  # 6 GiB of dirty pages on 30 GiB hosts, so fixed byte limits (vm.dirty_bytes /
+  # vm.dirty_background_bytes) are configured in modules/desktop-responsiveness.nix instead.
 }

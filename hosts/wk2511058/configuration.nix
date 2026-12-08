@@ -112,6 +112,13 @@ in {
   };
 
   services.mdatp.enable = true;
+  # Keep Defender background scans from starving GUI / WebRTC without using
+  # SCHED_IDLE (which could cause priority inversion on synchronous fanotify hooks).
+  systemd.services.mdatp.serviceConfig = {
+    Nice = 10;
+    CPUWeight = 20;
+    IOWeight = 20;
+  };
 
   # Organization-managed Claude Code settings (highest precedence, overrides user/project).
   # Encrypted with this host's age key only — see secrets/.sops.yaml.
