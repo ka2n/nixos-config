@@ -38,6 +38,28 @@ let
     + "|[A-Za-z0-9][A-Za-z0-9._-]* ?#[0-9]+" + "|#[0-9]+";
   footGhRegex =
     "([^A-Za-z0-9_./#-](${footGhContent})|^(${footGhContent}))([^A-Za-z0-9_-]|$)";
+  url-unwrap = pkgs.writeShellScript "url-unwrap" (builtins.readFile
+    (pkgs.replaceVars ./dotfiles/local/bin/url-unwrap.sh {
+      wl_copy = lib.getExe' pkgs.wl-clipboard "wl-copy";
+      sed = lib.getExe pkgs.gnused;
+      head = lib.getExe' pkgs.coreutils "head";
+      wc = lib.getExe' pkgs.coreutils "wc";
+      cat = lib.getExe' pkgs.coreutils "cat";
+    }));
+  mkUrlUnwrapService = description: pasteArgs: handlerArgs: {
+    Unit = {
+      Description = description;
+      PartOf = [ "river-session.target" ];
+      After = [ "river-session.target" ];
+    };
+    Service = {
+      ExecStart = lib.concatStringsSep " " ([ (lib.getExe' pkgs.wl-clipboard "wl-paste") ]
+        ++ pasteArgs ++ [ "--watch" "${url-unwrap}" ] ++ handlerArgs);
+      Restart = "on-failure";
+      RestartSec = 2;
+    };
+    Install.WantedBy = [ "river-session.target" ];
+  };
   # git-wt lifecycle hooks (wt.hook / wt.deletehook in ~/.gitconfig)
   git-wt-hook = pkgs.writeShellScriptBin "git-wt-hook"
     (builtins.replaceStrings [ "@direnv@" ] [
@@ -411,6 +433,13 @@ in {
     };
     Install.WantedBy = [ "river-session.target" ];
   };
+
+  # Re-join URLs that a TUI hard-wrapped when they land in the clipboard or
+  # primary selection. The handler only rewrites when the joined result differs.
+  systemd.user.services.url-unwrap-clipboard =
+    mkUrlUnwrapService "Re-join wrapped URLs in the clipboard" [ "--type" "text" ] [ ];
+  systemd.user.services.url-unwrap-primary =
+    mkUrlUnwrapService "Re-join wrapped URLs in the primary selection" [ "--primary" "--type" "text" ] [ "--primary" ];
 
   # environment.d is read by the systemd user manager, so this reaches
   # herdr.service (started at boot, long before any shell) as well as every
