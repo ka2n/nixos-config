@@ -22,14 +22,14 @@ in {
 
   networking.hostName = "wk2511058";
 
-  # Suppress "Last MLO scan was too long ago" iwlmld WARNINGs that delay
-  # screen restore after gtklock unlock on Lunar Lake / Wi-Fi 7 (BE-series).
-  # See docs/himmelblau-troubleshooting.md (問題5).
-  # Wi-Fi 7 MLO による Zoom/Meet パケロスの調査と対処は
-  # docs/wifi7-mlo-packetloss.md（対処はルーター側で MLO のみ無効化）。
+  # Keep Wi-Fi active (no power_save, iwlmld active power scheme) for low latency and high MCS.
+  # Wi-Fi 7 (802.11be / 320MHz) is enabled: with router MLO disabled, usable_links <= 1 returns
+  # early in iwlmld mlo.c before the 5s MLO scan WARN (see docs/himmelblau-troubleshooting.md #5
+  # and docs/wifi7-mlo-packetloss.md). Re-add disable_11be=1 if unlock lag recurs on MLO-ON APs.
   networking.networkmanager.wifi.powersave = false;
   boot.extraModprobeConfig = ''
-    options iwlwifi disable_11be=1 power_save=0
+    options iwlwifi power_save=0
+    options iwlmld power_scheme=1
   '';
 
   environment.systemPackages = [ pkgs.foot pkgs.brightnessctl ];

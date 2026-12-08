@@ -43,9 +43,11 @@
 
 ## Host notes (wk2511058, X1 Carbon Gen 13)
 
-- `options iwlwifi disable_11be=1` in `hosts/wk2511058/configuration.nix` disables WiFi7
-  client-side. The actual fix for WebRTC packet loss was disabling MLO on the AP
-  (router: MLO off, WiFi7 on). Client counters all show 0% loss — don't trust ping/`iw` here
+- Wi-Fi 7 (802.11be / 320MHz) is enabled on `hosts/wk2511058/configuration.nix` with
+  `iwlwifi power_save=0` and `iwlmld power_scheme=1`. The actual fix for WebRTC packet loss
+  was disabling MLO on the AP (router: MLO off, WiFi7 on), which also bypasses the iwlmld 5s
+  MLO scan WARN (`usable_links <= 1`). Re-add `disable_11be=1` if unlock lag recurs on MLO-ON APs.
+  Client counters all show 0% loss — don't trust ping/`iw` here
 - Sudden poweroffs (BERT records, no kernel panic) are EC/firmware-level — a Lenovo support
   case, not an OS/config issue. Don't chase OS-side causes
 
