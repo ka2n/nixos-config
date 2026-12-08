@@ -250,7 +250,7 @@ in {
     # Keep the executable path stable across Home Manager profile layouts.
     fish
     starship
-    inputs.atuin.packages.x86_64-linux.atuin
+    pkgs-unstable.atuin
 
     # Keyboard/Input
     warpd
