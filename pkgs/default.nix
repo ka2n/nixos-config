@@ -35,9 +35,8 @@ in {
     patches = (old.patches or [ ]) ++ [ ./xdg-desktop-portal-wlr/window-restore.patch ];
   });
 
-  # mise: use nixpkgs-unstable's prebuilt package so cache.nixos.org hits and
-  # `nh os build` doesn't recompile every time.
-  mise = pkgs-unstable.mise;
+  # Upstream's static musl binary: no Rust build, and nixpkgs-unstable lags behind releases.
+  mise = final.callPackage ./mise { };
 
   gh = pkgs-unstable.gh;
 
