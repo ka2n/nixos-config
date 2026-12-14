@@ -1,31 +1,28 @@
-{ lib, stdenvNoCC, fetchurl }:
+{ lib, rustPlatform, fetchFromGitHub }:
 
-stdenvNoCC.mkDerivation rec {
+rustPlatform.buildRustPackage {
   pname = "rustxng";
-  version = "0.32.0";
+  version = "0.40.1-unstable-2026-12-13";
 
-  asset = "rustxng-v${version}-x86_64-unknown-linux-musl";
-
-  src = fetchurl {
-    url = "https://gitlab.com/sahenjp/rustxng-mirror/-/releases/v${version}/downloads/${asset}";
-    hash = "sha256-zwXVrMGCy3AsxEeteOZeEEAUwF+9wRoAxh2XXU+2MO8=";
+  src = fetchFromGitHub {
+    owner = "sahenjp";
+    repo = "RustXNG";
+    rev = "ebf1ed6e7e29730568210976c69d3fcc1c81e551";
+    hash = "sha256-BvFbX1RphAahaA6DlGpvak6bDxnB+YAjw/PkeiLUySg=";
   };
 
-  dontUnpack = true;
-  dontStrip = true;
+  cargoHash = "sha256-PiWXJ9XcFqoE/OfGmt2an1hJmqFmP6IYP7aRki39gsQ=";
+  cargoBuildFlags = [ "--bin" "rustxng" ];
+  cargoTestFlags = [ "--lib" "results::" ];
 
-  installPhase = ''
-    runHook preInstall
-    install -Dm755 $src $out/bin/rustxng
-    runHook postInstall
-  '';
+  env.CARGO_PROFILE_RELEASE_LTO = "off";
+  env.CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16";
 
   meta = with lib; {
     description = "Self-hosted metasearch and grounding engine for AI agents";
-    homepage = "https://gitlab.com/sahenjp/rustxng-mirror";
+    homepage = "https://github.com/sahenjp/RustXNG";
     license = licenses.agpl3Plus;
     platforms = [ "x86_64-linux" ];
     mainProgram = "rustxng";
-    sourceProvenance = [ sourceTypes.binaryNativeCode ];
   };
 }
