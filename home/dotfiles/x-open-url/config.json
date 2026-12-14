@@ -7,6 +7,10 @@
       "select_container": true
     },
     {
+      "pattern": "^https://dash\\.cloudflare\\.com/oauth2/device/verify\\?",
+      "select_container": true
+    },
+    {
       "pattern": "^https://zoom.us/j/",
       "mods": [
         {
