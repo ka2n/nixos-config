@@ -275,9 +275,6 @@ in {
         notify_send = lib.getExe' pkgs.libnotify "notify-send";
       })))
 
-    (pkgs.writeShellScriptBin "ralph"
-      (builtins.readFile ./dotfiles/local/bin/ralph.sh))
-
     (pkgs.writeShellScriptBin "git-delete-merged"
       (builtins.replaceStrings [ "@git@" "@git_wt@" ] [
         (lib.getExe pkgs.git)

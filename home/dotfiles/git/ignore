@@ -18,5 +18,4 @@ flake.lock
 *.local.json
 
 external-docs
-.ralph-tui
 .claude/*.lock

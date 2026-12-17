@@ -267,8 +267,6 @@ in {
     llm-agents.codex
     llm-agents.antigravity-cli
     llm-agents.ccusage
-    llm-agents.openspec
-    llm-agents.ralph-tui
     agent-browser
     lightpanda
     osewa
