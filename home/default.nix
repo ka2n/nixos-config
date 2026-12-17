@@ -959,10 +959,10 @@ in {
   home.activation.agentsSkills = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     skills_dir="$HOME/.agents/skills"
     mkdir -p "$skills_dir"
-    rm -rf "$skills_dir/rustxng-search" "$skills_dir/quint-counterexample-test"
+    rm -rf "$skills_dir/rustxng-search" "$skills_dir/quint-counterexample-test" "$skills_dir/miru" "$skills_dir/ci-auto-fix" "$skills_dir/screenshot-open" "$skills_dir/opsx-run"
 
     # Managed skills: remove and re-copy each individually to preserve unmanaged skills
-    managed_skills="save-url-to-doc code-reviewer simplify frontend-design commit commit-push commit-push-pr pr-comments organize-commits opsx-run rebase-main take-screenshot session-review-report refine-test web-search formal-verification"
+    managed_skills="save-url-to-doc code-reviewer simplify frontend-design commit commit-push commit-push-pr pr-comments organize-commits rebase-main take-screenshot session-review-report refine-test web-search formal-verification agent-browser gh-stack stop-ai-slop-jp figure-docs"
     for s in $managed_skills; do
       rm -rf "$skills_dir/$s"
     done
@@ -975,7 +975,6 @@ in {
     cp -rL ${
       ./dotfiles/agents/skills/save-url-to-doc
     } "$skills_dir/save-url-to-doc"
-    cp -rL ${./dotfiles/agents/skills/opsx-run} "$skills_dir/opsx-run"
     cp -rL ${./dotfiles/agents/skills/commit} "$skills_dir/commit"
     cp -rL ${./dotfiles/agents/skills/commit-push} "$skills_dir/commit-push"
     cp -rL ${./dotfiles/agents/skills/rebase-main} "$skills_dir/rebase-main"
@@ -995,6 +994,14 @@ in {
     cp -rL ${./dotfiles/agents/skills/simplify} "$skills_dir/simplify"
     cp -rL ${./dotfiles/agents/skills/refine-test} "$skills_dir/refine-test"
 
+    # Upstream skills pinned as flake inputs (update: nix flake update <name>-src)
+    cp -rL ${inputs.agent-browser-src}/skills/agent-browser "$skills_dir/agent-browser"
+    cp -rL ${inputs.gh-stack-src}/skills/gh-stack "$skills_dir/gh-stack"
+    cp -rL ${inputs.stop-ai-slop-jp-src} "$skills_dir/stop-ai-slop-jp"
+    cp -rL ${
+      inputs.agent-plugins-src
+    }/plugins/figure-docs/skills/figure-docs "$skills_dir/figure-docs"
+
     # Codex-only skills (Claude already has official equivalents)
     cp -rL ${
       ./dotfiles/codex/skills/code-reviewer
@@ -1008,8 +1015,8 @@ in {
     # Claude Code: symlink ~/.claude/skills/<name> -> ~/.agents/skills/<name>
     claude_skills_dir="$HOME/.claude/skills"
     mkdir -p "$claude_skills_dir"
-    rm -f "$claude_skills_dir/rustxng-search" "$claude_skills_dir/quint-counterexample-test"
-    claude_managed_skills="save-url-to-doc commit commit-push commit-push-pr rebase-main organize-commits opsx-run pr-comments take-screenshot session-review-report simplify refine-test web-search formal-verification"
+    rm -rf "$claude_skills_dir/rustxng-search" "$claude_skills_dir/quint-counterexample-test" "$claude_skills_dir/miru" "$claude_skills_dir/screenshot-open" "$claude_skills_dir/ci-auto-fix" "$claude_skills_dir/opsx-run"
+    claude_managed_skills="save-url-to-doc commit commit-push commit-push-pr rebase-main organize-commits pr-comments take-screenshot session-review-report simplify refine-test web-search formal-verification agent-browser gh-stack stop-ai-slop-jp figure-docs"
     for s in $claude_managed_skills; do
       rm -rf "$claude_skills_dir/$s"
       ln -s "$skills_dir/$s" "$claude_skills_dir/$s"

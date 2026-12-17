@@ -1,5 +1,38 @@
 {
   "nodes": {
+    "agent-browser-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795577151,
+        "narHash": "sha256-KS1GdQJS08DVbnzSGN2py28Sgey6E7ohkBPZU4q6rho=",
+        "owner": "vercel-labs",
+        "repo": "agent-browser",
+        "rev": "f0a98351ec920bd826b22c98dacf8414f04b9832",
+        "type": "github"
+      },
+      "original": {
+        "owner": "vercel-labs",
+        "ref": "v0.45.0",
+        "repo": "agent-browser",
+        "type": "github"
+      }
+    },
+    "agent-plugins-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797423560,
+        "narHash": "sha256-ByAewB5UvJ5usQFDXvFVJWtKCtOxMLsNZzhu2ZqXLl4=",
+        "owner": "u-ichi",
+        "repo": "agent-plugins",
+        "rev": "d1edf0b81060b732ac05f00089563cb8273bec4f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "u-ichi",
+        "repo": "agent-plugins",
+        "type": "github"
+      }
+    },
     "bun2nix": {
       "inputs": {
         "flake-parts": "flake-parts_2",
@@ -279,6 +312,23 @@
       "original": {
         "owner": "Zeus-Deus",
         "repo": "gazelle-tui",
+        "type": "github"
+      }
+    },
+    "gh-stack-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1787852077,
+        "narHash": "sha256-jwfqiCnCOOW0AKA52hbgvCCoLzfFX+QfM+vXABkzZgw=",
+        "owner": "github",
+        "repo": "gh-stack",
+        "rev": "2bd699a544a09cb5c45a013d03416e0894b0454e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "github",
+        "ref": "v0.1.1",
+        "repo": "gh-stack",
         "type": "github"
       }
     },
@@ -635,9 +685,12 @@
     },
     "root": {
       "inputs": {
+        "agent-browser-src": "agent-browser-src",
+        "agent-plugins-src": "agent-plugins-src",
         "claude-desktop": "claude-desktop",
         "disko": "disko",
         "gazelle-tui": "gazelle-tui",
+        "gh-stack-src": "gh-stack-src",
         "go-overlay": "go-overlay",
         "himmelblau": "himmelblau",
         "home-manager": "home-manager",
@@ -651,6 +704,7 @@
         "nixpkgs-unstable": "nixpkgs-unstable",
         "playwright": "playwright",
         "sops-nix": "sops-nix",
+        "stop-ai-slop-jp-src": "stop-ai-slop-jp-src",
         "zen-browser": "zen-browser"
       }
     },
@@ -671,6 +725,22 @@
       "original": {
         "owner": "Mic92",
         "repo": "sops-nix",
+        "type": "github"
+      }
+    },
+    "stop-ai-slop-jp-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1781179477,
+        "narHash": "sha256-LsCBtbaQwQkiYtObhTmyZOZlL2MmCRd4EM5PZuH8Is0=",
+        "owner": "iKora128",
+        "repo": "stop-ai-slop-jp",
+        "rev": "e09d32796f253a62693885757cea484c275d06f2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "iKora128",
+        "repo": "stop-ai-slop-jp",
         "type": "github"
       }
     },

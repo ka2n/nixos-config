@@ -56,6 +56,23 @@
       url = "github:aaddrick/claude-desktop-debian";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Agent skill sources (copied into ~/.agents/skills by home.activation.agentsSkills)
+    agent-browser-src = {
+      url = "github:vercel-labs/agent-browser/v0.45.0";
+      flake = false;
+    };
+    gh-stack-src = {
+      url = "github:github/gh-stack/v0.1.1";
+      flake = false;
+    };
+    stop-ai-slop-jp-src = {
+      url = "github:iKora128/stop-ai-slop-jp";
+      flake = false;
+    };
+    agent-plugins-src = {
+      url = "github:u-ichi/agent-plugins";
+      flake = false;
+    };
   };
 
   outputs = { self, nixpkgs, nixpkgs-unstable, nixos-hardware, home-manager, ...
