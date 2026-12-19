@@ -17,6 +17,25 @@ index faa535d..cff6b30 100644
  	if (modeset && active && conn->props.max_bpc != 0 && conn->max_bpc_bounds[1] != 0) {
  		atomic_add(atom, conn->id, conn->props.max_bpc, pick_max_bpc(conn, state->primary_fb));
  	}
+diff --git a/backend/drm/legacy.c b/backend/drm/legacy.c
+--- a/backend/drm/legacy.c
++++ b/backend/drm/legacy.c
+@@ -119,6 +119,15 @@ static bool legacy_crtc_commit(const struct wlr_drm_connector_state *state,
+ 			return false;
+ 		}
+ 
++		// Force Broadcast RGB to Full (1) for legacy KMS (e.g. WLR_DRM_NO_ATOMIC=1)
++		if (state->active && conn->props.broadcast_rgb != 0) {
++			if (drmModeConnectorSetProperty(drm->fd, conn->id,
++					conn->props.broadcast_rgb, 1) != 0) {
++				wlr_drm_conn_log_errno(conn, WLR_ERROR,
++					"Failed to set Broadcast RGB property");
++			}
++		}
++
+ 		if (drmModeSetCrtc(drm->fd, crtc->id, fb_id, 0, 0,
+ 				conns, conns_len, mode)) {
+ 			wlr_drm_conn_log_errno(conn, WLR_ERROR, "Failed to set CRTC");
 diff --git a/backend/drm/properties.c b/backend/drm/properties.c
 index 3140239..a32c9e0 100644
 --- a/backend/drm/properties.c

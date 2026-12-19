@@ -1,6 +1,7 @@
 # wlroots patch: Force Broadcast RGB = Full
-# Fixes washed-out colors on HDMI/DP for Intel xe GPU
-# (CEA modes default to Limited Range on Automatic setting)
+# Fixes washed-out colors on HDMI/DP for Intel xe and AMD amdgpu
+# (CEA modes default to Limited Range on Automatic setting).
+# Patches both atomic and legacy DRM backends (junior sets WLR_DRM_NO_ATOMIC=1).
 #
 # Related upstream issues:
 #   https://gitlab.freedesktop.org/wlroots/wlroots/-/merge_requests/2310
