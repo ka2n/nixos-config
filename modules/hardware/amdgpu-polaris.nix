@@ -8,16 +8,6 @@ in {
   options.hardware.amdgpu.polaris = {
     enable = mkEnableOption "AMD Polaris GPU (RX 480/570/580) fixes and optimizations";
 
-    enableSuspendFix = mkOption {
-      type = types.bool;
-      default = true;
-      description = ''
-        Enable VRAM eviction before suspend to prevent crashes.
-        Polaris GPUs crash on resume if VRAM cannot be saved to RAM (OOM during eviction).
-        This forces VRAM eviction before suspend, allowing swap usage if needed.
-      '';
-    };
-
     enableMemoryClockFix = mkOption {
       type = types.bool;
       default = true;
@@ -31,21 +21,18 @@ in {
 
     enableVendorReset = mkOption {
       type = types.bool;
-      default = true;
+      default = false;
       description = ''
-        Load the vendor-reset kernel module to fix GPU resets on Polaris.
-        The mainline kernel falls back to PCI CONFIG reset for Polaris (GFX8)
-        because BACO is not supported; this reset method is unreliable and
-        often hangs the entire system. vendor-reset implements the device-specific
-        POLARIS10 reset sequence that actually works.
-        Must be loaded in initrd so it is available before amdgpu attempts a reset.
+        Load the vendor-reset out-of-tree kernel module (POLARIS10 PCI reset).
+        Only needed for VFIO GPU passthrough to VMs; bare-metal amdgpu uses its
+        own internal reset path, and vendor-reset frequently breaks on kernel bumps.
       '';
     };
 
     suspendStabilizationDelay = mkOption {
       type = types.int;
       default = 3;
-      description = "Seconds to wait for GPU to stabilize after resume";
+      description = "Seconds to wait for GPU to stabilize after resume before reapplying clock lock";
     };
 
     memoryClockInitDelay = mkOption {
@@ -73,9 +60,9 @@ in {
     # Sources:
     # - https://wiki.archlinux.org/title/AMDGPU
     # - https://docs.kernel.org/gpu/amdgpu/module-parameters.html
-    # - https://gitlab.freedesktop.org/drm/amd/-/issues/4765 (kernel 6.18.x CWSR bug)
     # - https://gitlab.freedesktop.org/drm/amd/-/issues/226 (gmc_v8_0 hung / VM fault)
     # - external-docs/consolidated/amd-polaris-rx480-gpu-crash-fixes.md
+    # Note: amdgpu.cwsr_enable=0 (drm/amd#4765, RDNA4 6.18 regression) removed after upstream fix.
     boot.kernelParams = [
       # --- Auto-reboot after panic ---
       # Reboot 10 seconds after kernel panic (gives time to see the message)
@@ -91,11 +78,6 @@ in {
       # Force CPU-based GPUVM page table updates instead of GPU-based
       # ArchWiki recommended fix for VM_CONTEXT1_PROTECTION_FAULT on GCN (gmc_v8_0)
       "amdgpu.vm_update_mode=3"
-
-      # --- Compute ---
-      # Disable Compute Wave Save/Restore - workaround for kernel 6.18.x CWSR bug
-      # that causes MES ring buffer saturation and GPU reset loops
-      "amdgpu.cwsr_enable=0"
 
       # --- Reset / recovery ---
       "amdgpu.gpu_recovery=1"
@@ -123,29 +105,12 @@ in {
     boot.initrd.kernelModules = mkIf cfg.enableVendorReset [ "vendor-reset" ];
 
     # Hardware watchdog integration via sp5100-tco (AMD TCO watchdog, present on this system)
-    # systemd kicks the watchdog every runtimeTime; if it stops (frozen), hardware reboots at rebootTime.
-    #
-    # The watchdog must lose the race against hung_task_panic, because a hardware reset
-    # writes no crash record while a panic does. The 2026-09-25 crash confirmed it was
-    # winning: bootstatus read 32 (WDIOF_CARDRESET) and the reset landed exactly
-    # runtimeTime after systemd's last ping, with ramoops - verified working by sysrq-c -
-    # holding nothing.
-    #
-    # 600s rather than the 180s that was tried first, because two intervals are longer
-    # than they look. systemd pings at runtimeTime/2, so the hardware can fire as early
-    # as runtimeTime/2 after PID1 stops. khungtaskd only scans every
-    # hung_task_check_interval_secs (0 = use the 120s timeout), so a blocked task is
-    # reported 120-240s after it blocks. Winning needs runtimeTime/2 > 240s.
-    #
-    # Costs up to 10 minutes frozen before the box recovers itself. That buys a
-    # discriminator: a ramoops record next time means a D-state hang and names the
-    # subsystem, no record means the CPUs really did stop.
-    systemd.watchdog.runtimeTime = "600s";
-    systemd.watchdog.rebootTime = "3min";
-
-    # Wayland environment variables for AMD GPU stability
-    environment.sessionVariables = {
-      WLR_DRM_NO_ATOMIC = "1";  # Disable atomic modesetting (reduces fence timeouts)
+    # systemd kicks the watchdog every runtimeTime/2; if it stops (frozen), hardware reboots.
+    # Was raised to 600s during the 2026-09 crash investigation so hung_task_panic could win the
+    # race; restored to 180s after processor.max_cstate=1 resolved the Zen 2 hard resets.
+    systemd.settings.Manager = {
+      RuntimeWatchdogSec = "180s";
+      RebootWatchdogSec = "3min";
     };
 
     # AMD GPU Power Management - Lock to High Performance
@@ -183,37 +148,12 @@ in {
       ACTION=="change", KERNEL=="card[0-9]", SUBSYSTEM=="drm", ATTR{device/vendor}=="0x1002", RUN+="${pkgs.systemd}/bin/systemctl restart --no-block amdgpu-power.service"
     '';
 
-    # AMD GPU VRAM Eviction before Suspend
-    # Polaris GPUs crash on resume if VRAM cannot be saved to RAM (OOM during eviction)
-    # This service forces VRAM eviction before suspend, allowing swap usage if needed
-    # Source: https://nyanpasu64.gitlab.io/blog/amdgpu-sleep-wake-hang/
-    systemd.services.amdgpu-suspend = mkIf cfg.enableSuspendFix {
-      description = "AMD GPU suspend preparation";
-      before = ["sleep.target"];
-      wantedBy = ["sleep.target"];
-      serviceConfig = {
-        Type = "oneshot";
-      };
-      script = ''
-        # Sync filesystem to prevent data loss
-        sync
-
-        # Drop caches to free up RAM for VRAM eviction
-        echo 3 > /proc/sys/vm/drop_caches
-
-        # Evict VRAM to system RAM for each AMD GPU
-        # Reading this debugfs file triggers the driver to move VRAM contents to RAM
-        for evict in /sys/kernel/debug/dri/*/amdgpu_evict_vram; do
-          if [ -r "$evict" ]; then
-            cat "$evict" > /dev/null 2>&1 || true
-          fi
-        done
-      '';
-    };
-
-    # Restore AMD GPU settings after resume
-    systemd.services.amdgpu-resume = mkIf cfg.enableSuspendFix {
-      description = "AMD GPU resume restoration";
+    # Restore AMD GPU clock lock after resume
+    # Note: Pre-suspend VRAM eviction workaround (amdgpu-suspend / drop_caches / amdgpu_evict_vram,
+    # see https://nyanpasu64.gitlab.io/blog/amdgpu-sleep-wake-hang/) was removed because Linux 6.16+
+    # evicts VRAM upstream during PM_SUSPEND_PREPARE before swap is disabled.
+    systemd.services.amdgpu-resume = mkIf cfg.enableMemoryClockFix {
+      description = "AMD GPU resume clock restoration";
       after = ["suspend.target" "hibernate.target" "hybrid-sleep.target"];
       wantedBy = ["suspend.target" "hibernate.target" "hybrid-sleep.target"];
       serviceConfig = {
@@ -223,7 +163,7 @@ in {
         # Wait for GPU to stabilize after resume
         sleep ${toString cfg.suspendStabilizationDelay}
         # Restart amdgpu-power to reapply memory clock settings
-        ${optionalString cfg.enableMemoryClockFix "${pkgs.systemd}/bin/systemctl restart amdgpu-power.service || true"}
+        ${pkgs.systemd}/bin/systemctl restart amdgpu-power.service || true
       '';
     };
   };
