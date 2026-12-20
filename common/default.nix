@@ -272,6 +272,7 @@ in {
     osewa
     llm-agents.rtk
     llm-agents.pi
+    nexus-cli
 
     delta
     inputs.hunk.packages.${pkgs.stdenv.hostPlatform.system}.hunk

@@ -106,4 +106,5 @@ in {
   };
   inputactions-ctl = final.callPackage ./inputactions-ctl { };
   jai = final.callPackage ./jai { };
+  nexus-cli = final.callPackage ./nexus-cli { };
 }
