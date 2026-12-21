@@ -8,6 +8,18 @@ let
     lib.concatMapStrings
     (name: builtins.readFile (./dotfiles/agents/instructions + "/${name}.md"))
     names;
+  sharedAgentInstructions = concatInstructionFragments [
+    "principal"
+    "development"
+    "conventions"
+    "tools"
+    "documents"
+    "wiki"
+    "code-style"
+    "review"
+    "git"
+    "github"
+  ];
   web-search = pkgs.writeShellScriptBin "web-search"
     (builtins.readFile
       (pkgs.replaceVars ./dotfiles/local/bin/web-search.sh {
@@ -891,42 +903,11 @@ in {
   };
 
   # Codex needs an absolute RTK.md path (`rtk init --codex`); pi uses an rtk extension instead.
-  home.file.".claude/CLAUDE.md".text = concatInstructionFragments [
-    "principal"
-    "tools"
-    "documents"
-    "conventions"
-    "wiki"
-    "claude-agent-launch"
-    "development"
-    "code-style"
-    "review"
-    "git"
-    "github"
-  ] + "@RTK.md\n";
-  home.file.".codex/AGENTS.md".text = concatInstructionFragments [
-    "principal"
-    "tools"
-    "documents"
-    "conventions"
-    "wiki"
-    "development"
-    "code-style"
-    "review"
-    "git"
-    "github"
-  ] + "@${config.home.homeDirectory}/.codex/RTK.md\n";
-  home.file.".pi/agent/AGENTS.md".text = concatInstructionFragments [
-    "principal"
-    "tools"
-    "documents"
-    "conventions"
-    "wiki"
-    "development"
-    "code-style"
-    "git"
-    "github"
-  ];
+  home.file.".claude/CLAUDE.md".text =
+    sharedAgentInstructions + concatInstructionFragments [ "claude-agent-launch" ] + "@RTK.md\n";
+  home.file.".codex/AGENTS.md".text =
+    sharedAgentInstructions + "@${config.home.homeDirectory}/.codex/RTK.md\n";
+  home.file.".pi/agent/AGENTS.md".text = sharedAgentInstructions;
 
   # Codex custom subagent role. config.toml is written by Codex itself, so the
   # role registration is appended once instead of managing the whole file.

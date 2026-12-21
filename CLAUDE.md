@@ -57,3 +57,17 @@
 - Agents: `home/dotfiles/claude/agents/<name>.md`
 - To add skill to agent: add `skills: <skill-name>` in frontmatter
 - Global agent instructions: fragments in `home/dotfiles/agents/instructions/*.md`; each agent lists its fragments in `home/default.nix` (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.pi/agent/AGENTS.md`)
+
+## Task briefs
+
+For substantial work, capture the goal, relevant context, deliverables, boundaries, and acceptance criteria. A short request is enough when those are clear.
+
+```text
+Goal         Observable result for the user
+Context      Relevant evidence, inputs, or reproduction
+Deliverables Artifacts or changes to produce
+Boundaries   Requirements, permissions, or budget
+Acceptance   Checks that demonstrate completion
+```
+
+For long-running work, include a stop condition and a time or resource budget. Use a repeatable acceptance check where possible.

@@ -1,20 +1,12 @@
 ---
 name: commit-push
-description: Split current changes into meaningful Git commits, then push to remote. Use when asked to commit and push.
+description: Commit requested changes and push them to the intended remote branch.
 ---
 
-## Context
+## Outcome
 
-- Status: !`git status`
-- Recent commits: !`git log --oneline -5`
-- Diff: !`git diff`
+Use the `commit` skill's acceptance criteria, then publish the commits to the intended remote branch.
 
-## Task
+## Acceptance
 
-Please split the following changes into meaningful Git commits.
-For each commit:
-- Include only logically related changes.
-- Write a concise and descriptive commit message.
-- Use same language/format as previous commits.
-
-And push.
+Verify the remote branch points to the pushed SHA and follow the shared GitHub CI instructions for that SHA. Report the destination and any unresolved push or check failures.

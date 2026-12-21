@@ -1,18 +1,12 @@
 ---
 name: commit
-description: Split current changes into meaningful Git commits. Use when asked to commit, make a commit, or split changes into commits.
+description: Create and verify meaningful local Git commits from the requested changes.
 ---
 
-## Context
+## Outcome
 
-- Status: !`git status`
-- Recent commits: !`git log --oneline -5`
-- Diff: !`git diff`
+Create coherent commits containing only the requested changes. Preserve unrelated staged and unstaged work. Match the repository's commit-message conventions.
 
-## Task
+## Acceptance
 
-Please split the following changes into meaningful Git commits.
-For each commit:
-- Include only logically related changes.
-- Write a concise and descriptive commit message.
-- Use same language/format as previous commits.
+Inspect the staged and unstaged diff before committing. Verify the resulting commits and worktree state against the requested scope. Report the commit hashes and any requested changes left uncommitted.

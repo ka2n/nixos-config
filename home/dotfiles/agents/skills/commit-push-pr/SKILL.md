@@ -1,30 +1,12 @@
 ---
 name: commit-push-pr
-description: Create a branch, commit changes, push to remote, and create a pull request. Use when asked to create a PR or pull request.
+description: Publish requested changes as a GitHub pull request and verify the result.
 ---
 
-## Context
+## Outcome
 
-- Status: !`git status`
-- Recent commits: !`git log --oneline -5`
-- Diff: !`git diff`
+Identify the intended base and use a distinct feature or stack branch for the PR head before committing or pushing. Use the `commit-push` criteria to publish the requested changes and create or update their PR. Open or update the PR once the branch is published so PR-triggered checks can run.
 
-## Task
+## Acceptance
 
-Creates a branch, commits changes, pushes to remote, and creates a pull request.
-
-## 1. Create a branch
-## 2. Commit
-
-Please split the following changes into meaningful Git commits.
-For each commit:
-- Include only logically related changes.
-- Write a concise and descriptive commit message.
-- Use same language/format as previous commits.
-
-## 3. Push
-## 4. Create a pull request
-
-- Use gh command.
-- Write a concise message.
-- If user passed some URL during this session, please refer the URLs in PR message.
+Verify the PR's head, base, and scope. Apply the shared GitHub instructions for the description, figure, and CI. Include relevant user-supplied references. Return the PR URL and any unresolved checks.
