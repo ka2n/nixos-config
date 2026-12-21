@@ -20,11 +20,11 @@
     "agent-plugins-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1797423560,
-        "narHash": "sha256-ByAewB5UvJ5usQFDXvFVJWtKCtOxMLsNZzhu2ZqXLl4=",
+        "lastModified": 1797819806,
+        "narHash": "sha256-Uh0DY+dpQqLGH0Kh/7oNeERovdmZutal6e9w69yECfk=",
         "owner": "u-ichi",
         "repo": "agent-plugins",
-        "rev": "d1edf0b81060b732ac05f00089563cb8273bec4f",
+        "rev": "ecd73a06c6b77086815c51e6a8b4590967abe18c",
         "type": "github"
       },
       "original": {

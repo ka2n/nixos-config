@@ -4,6 +4,11 @@ let
   hasHimmelblau = osConfig.services.himmelblau.enable or false;
   himmelblauSsoPackage =
     if hasHimmelblau then osConfig.services.himmelblau.ssoPackage else null;
+  figureDocsSkill = pkgs.applyPatches {
+    name = "figure-docs-skill";
+    src = "${inputs.agent-plugins-src}/plugins/figure-docs/skills/figure-docs";
+    patches = [ ./dotfiles/agents/patches/figure-docs-pr-attach.patch ];
+  };
   concatInstructionFragments = names:
     lib.concatMapStrings
     (name: builtins.readFile (./dotfiles/agents/instructions + "/${name}.md"))
@@ -976,9 +981,7 @@ in {
     cp -rL ${inputs.agent-browser-src}/skills/agent-browser "$skills_dir/agent-browser"
     cp -rL ${inputs.gh-stack-src}/skills/gh-stack "$skills_dir/gh-stack"
     cp -rL ${inputs.stop-ai-slop-jp-src} "$skills_dir/stop-ai-slop-jp"
-    cp -rL ${
-      inputs.agent-plugins-src
-    }/plugins/figure-docs/skills/figure-docs "$skills_dir/figure-docs"
+    cp -rL ${figureDocsSkill} "$skills_dir/figure-docs"
 
     # Codex-only skills (Claude already has official equivalents)
     cp -rL ${
