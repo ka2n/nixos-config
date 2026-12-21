@@ -45,9 +45,20 @@ in {
       riverBackgroundColor = null;
     };
     users.katsuma = { pkgs, ... }: {
-      imports = [ ../../home ];
+      imports = [ ../../home inputs.nix-flatpak.homeManagerModules.nix-flatpak ];
       home.username = "katsuma";
       home.homeDirectory = "/home/katsuma";
+
+      services.flatpak = {
+        enable = true;
+        remotes = [
+          { name = "flathub"; location = "https://dl.flathub.org/repo/flathub.flatpakrepo"; }
+          { name = "notion-origin"; location = "https://app.linux-packages.notion.com/notion.flatpakrepo"; }
+        ];
+        packages = [
+          { appId = "com.notion.app.desktop.notion"; origin = "notion-origin"; }
+        ];
+      };
     };
   };
 
