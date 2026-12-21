@@ -33,6 +33,7 @@ in {
   '';
 
   environment.systemPackages = [ pkgs.foot pkgs.brightnessctl ];
+  services.flatpak.enable = true;
 
   home-manager = {
     useGlobalPkgs = true;
