@@ -18,6 +18,7 @@ let
     "development"
     "conventions"
     "tools"
+    "herdr"
     "documents"
     "wiki"
     "code-style"
