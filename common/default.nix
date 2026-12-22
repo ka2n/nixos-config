@@ -263,13 +263,13 @@ in {
     nodejs
 
     # NOTE: herdr should install via official script, I need live session migration.
+    # NOTE: osewa too (https://osewa.dev/install.sh); it self-updates via `osewa update`.
     pkgs.claude-code
     llm-agents.codex
     llm-agents.antigravity-cli
     llm-agents.ccusage
     agent-browser
     lightpanda
-    osewa
     llm-agents.rtk
     llm-agents.pi
     nexus-cli
