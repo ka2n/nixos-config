@@ -31,6 +31,10 @@
     };
   };
 
+  # Both NICs share one subnet and Wi-Fi owns the preferred route, so the strict
+  # check drops every IP packet that arrives on the wired NIC.
+  networking.firewall.checkReversePath = "loose";
+
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = true;
